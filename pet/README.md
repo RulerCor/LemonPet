@@ -16,7 +16,10 @@ LemonPet is a Windows desktop companion. Drag her to a corner, give her a pat or
 
 1. 在已接入兼容主机的管理端打开「设备与配对」。选局域网或私有组网地址，确认另一台电脑可访问该地址和端口。
 2. 生成配对码，五分钟内在另一台电脑粘贴使用。只通过可信渠道交给自己的设备。若经 TCP 转发，使用 TLS 透传。
-3. 配对设备可查看本人会话并以本人身份请求操作。设备丢失时请在主机撤销授权。断线后先核对历史再重发。
+3. 给每台电脑填一个便于辨认的名称。为下一台电脑生成新的配对码。配对设备共用同一段主人私聊，在「设备与配对」可以测试连接或更换主机。
+4. 主机可以单独撤销任一设备。设备丢失时，在主机的设备列表撤销它的授权。
+
+自行实现兼容主机时，可以用仓库中的 `host/pairing.py` 接入一次性配对码、设备名册、独立令牌及撤销功能。主机继续负责会话、模型和历史。 [接口与集成说明](https://github.com/RulerCor/LemonPet/blob/main/PROTOCOL.md)
 
 ## 更新与隐私
 
@@ -30,7 +33,7 @@ Extract the ZIP on Windows 10 or 11 with .NET Framework 4.8 and run `LemonPet.ex
 
 Chat requires a separately provided compatible host. This repository provides the client and protocol documentation. The download contains no model, chat service, account or invitation. Choose a reachable LAN or private network address on the host, then enter its single-use code on the other PC within five minutes. TCP tunnels must pass TLS through unchanged.
 
-Paired devices can read the latest 60 owner messages and request actions as the owner. Pair only your own trusted PCs and revoke lost devices on the host. The client pins the TLS certificate and protects credentials with Windows DPAPI.
+Give each device a distinct name and generate a fresh code for each PC. Paired devices share the latest 60 owner messages and can request actions as the owner. Use Devices and Pairing to test a connection or switch hosts. The host can revoke each device separately. The client pins the TLS certificate and protects credentials with Windows DPAPI. Compatible hosts can reuse the pairing module in `host/pairing.py`. [Protocol and integration](https://github.com/RulerCor/LemonPet/blob/main/PROTOCOL.md)
 
 Official builds check GitHub Releases after launch and every six hours. They verify the RSA-SHA256 manifest signature, version and executable SHA-256 before staging an update for the next launch. Checks send no chat content or pairing secrets. Use the right-click menu to check manually or disable automatic checks. Run `LemonPet.exe --original` to bypass the staged version.
 

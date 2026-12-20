@@ -110,8 +110,11 @@ namespace LemonPet
 
         private void BuildPairing()
         {
-            AddHeading("加入乐柠", "在主机的设备管理中生成配对码，然后粘贴到这台电脑。");
+            AddHeading(current == null ? "加入乐柠" : "更换主机", "在主机的设备管理中生成配对码，然后粘贴到这台电脑。");
             var card = AddCard();
+            var deviceName = Input(card, "设备名称", false);
+            deviceName.MaxLength = 48;
+            deviceName.Text = Environment.MachineName;
             var input = Input(card, "配对码", true);
             input.MaxLength = 8192;
             var join = MakeButton("配对并加入", true);
@@ -120,7 +123,17 @@ namespace LemonPet
             join.Margin = new Thickness(0, 12, 0, 0);
             card.Children.Add(join);
             card.Children.Add(Note(PairingNotice));
-            input.TextChanged += (sender, e) => join.IsEnabled = !string.IsNullOrWhiteSpace(input.Text);
+            Action updateJoin = () => join.IsEnabled = !string.IsNullOrWhiteSpace(input.Text)
+                && !string.IsNullOrWhiteSpace(deviceName.Text);
+            input.TextChanged += (sender, e) => updateJoin();
+            deviceName.TextChanged += (sender, e) => updateJoin();
+            if (current != null)
+            {
+                var back = MakeButton("返回已配对的主机", false);
+                back.Margin = new Thickness(0, 8, 0, 0);
+                back.Click += (sender, e) => { body.Children.Clear(); Height = Math.Min(380, MaxHeight); BuildRemote(); };
+                card.Children.Add(back);
+            }
             ContentRendered += (sender, e) => input.Focus();
             join.Click += async (sender, e) =>
             {
@@ -132,7 +145,7 @@ namespace LemonPet
                 Link paired = null;
                 if (await Run("正在配对…", "配对失败。请确认配对码仍有效，并检查组网和主机防火墙。", async () =>
                 {
-                    paired = await Link.Pair(input.Text.Trim());
+                    paired = await Link.Pair(input.Text.Trim(), deviceName.Text.Trim());
                 }))
                 {
                     Complete(paired);
@@ -146,6 +159,18 @@ namespace LemonPet
             var card = AddCard();
             card.Children.Add(Label("主机地址", 14, Ink, true));
             card.Children.Add(Label(current.Url, 14, Muted, false));
+            var test = MakeButton("测试连接", false);
+            test.Margin = new Thickness(0, 14, 0, 0);
+            test.Click += async (sender, e) => await Run("正在连接主机…", "连接失败。", async () =>
+            {
+                await current.Call("state", new { });
+                SetStatus("主机在线，配对有效。");
+            });
+            card.Children.Add(test);
+            var change = MakeButton("更换主机", false);
+            change.Margin = new Thickness(0, 8, 0, 0);
+            change.Click += (sender, e) => { body.Children.Clear(); Height = Math.Min(520, MaxHeight); BuildPairing(); };
+            card.Children.Add(change);
             var forget = MakeButton("解除配对", false);
             forget.Margin = new Thickness(0, 14, 0, 0);
             card.Children.Add(forget);
@@ -374,12 +399,15 @@ namespace LemonPet
             var details = new StackPanel();
             details.Children.Add(Label(name, 14, Ink, true));
             long timestamp;
-            if (long.TryParse(Value(device, "at"), NumberStyles.None, CultureInfo.InvariantCulture, out timestamp)
+            string seen = Value(device, "seen_at");
+            string timeValue = string.IsNullOrEmpty(seen) ? Value(device, "at") : seen;
+            if (long.TryParse(timeValue, NumberStyles.None, CultureInfo.InvariantCulture, out timestamp)
                 && timestamp <= 253402300799999L)
             {
                 var time = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc)
                     .AddMilliseconds(timestamp).ToLocalTime();
-                details.Children.Add(Label(time.ToString("yyyy-MM-dd HH:mm"), 12, Muted, false));
+                details.Children.Add(Label((string.IsNullOrEmpty(seen) ? "已配对 " : "最近连接 ")
+                    + time.ToString("yyyy-MM-dd HH:mm"), 12, Muted, false));
             }
             var row = new DockPanel { Margin = new Thickness(0, 10, 0, 0) };
             var revoke = MakeButton("撤销", false);

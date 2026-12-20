@@ -46,4 +46,12 @@ Restrict these methods to a local administrator credential on loopback. Remote d
 | revoke | Device `id` | Empty object |
 | disable | Empty object | Empty object after closing remote access and revoking devices |
 
+Hosts may include `seen_at` in each device record and `expires_at` in the invitation response, both in Unix milliseconds. Older clients ignore these fields. New clients fall back to the registration time when `seen_at` is absent.
+
+### Reusable aiohttp pairing module
+
+`host/pairing.py` requires Python 3.10 or later and `aiohttp`. Keep the SQLite database on the host. Create `Pairing(database, admin_token, certificate_pin, port)`, start the HTTPS listener on `127.0.0.1`, and call `await pairing.attach(runner, tls_context)`. The same runner serves the selected private IP after the administrator generates an invitation. Use `await runner.cleanup()` before `pairing.close()`.
+
+On the POST dispatcher, reject browser requests with an `Origin` header, require JSON objects, and bound request sizes. Send `pair` requests to `pairing.pair(request, body)`. For other requests call `pairing.authenticate(request)`, which returns whether the request came from the local administrator. Pass the result to `pairing.manage(method, body, admin)` for the four administration methods, and return it as `admin` in the chat state. Implement `state`, `touch`, and `chat` against the host's shared owner conversation. The module accepts only local administration and generates separate tokens per paired device.
+
 To provision a compatible client directly, write the UTF-8 JSON with `url`, `pin` and a persistent device `token` to `%LOCALAPPDATA%\LemonPet\device.bin` protected with Windows DPAPI CurrentUser and null additional entropy. Keep secrets out of command-line arguments and logs.

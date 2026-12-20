@@ -86,7 +86,7 @@ namespace LemonPet
             catch (CryptographicException) { throw new InvalidOperationException(error); }
         }
 
-        public static async Task<Link> Pair(string code)
+        public static async Task<Link> Pair(string code, string deviceName)
         {
             const string error = "配对码无效。";
             if (code == null || code.Length > 8192 || !code.StartsWith(PairPrefix, StringComparison.Ordinal))
@@ -106,7 +106,7 @@ namespace LemonPet
                 throw new InvalidOperationException(error);
 
             Link temporary = ReadLink(ReadUtf8(json, error), error);
-            Dictionary<string, object> response = await temporary.Call("pair", new { name = Environment.MachineName })
+            Dictionary<string, object> response = await temporary.Call("pair", new { name = deviceName })
                 .ConfigureAwait(false);
             string longTermToken = ReadString(response, "token");
             if (!IsToken(longTermToken) || string.Equals(longTermToken, temporary.token, StringComparison.Ordinal))
