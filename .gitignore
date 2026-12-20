@@ -1,0 +1,10 @@
+/dist/
+*.exe
+*.bin
+*.dpapi
+*.pfx
+*.key
+*.pem
+*.sqlite*
+*.user
+.vs/
