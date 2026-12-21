@@ -51,6 +51,6 @@ powershell.exe -NoProfile -File .\pet\build.ps1
 
 ## 许可 · License
 
-代码使用 [MIT](https://github.com/RulerCor/LemonPet/blob/main/LICENSE) 许可。角色图和名称不包含在此代码许可中。请在再分发前确认素材使用权，或替换为自己的图片。
+代码使用 [MITNC 1.0](LICENSE) 许可，仅限非商业用途。角色图和名称不包含在此代码许可中。请在再分发前确认素材使用权，或替换为自己的图片。
 
-Source code is licensed under MIT. The code license excludes character artwork and branding. Check rights before redistributing the art or replace it with your own images.
+Source code is licensed under MITNC 1.0 for non-commercial use. The code license excludes character artwork and branding. Check rights before redistributing the art or replace it with your own images.
